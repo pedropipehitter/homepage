@@ -58,7 +58,7 @@ By contributing, you agree that your contributions will be licensed under its GN
 
 ## Use of AI Tools
 
-AI tools can help, but they come with responsibilities. If you point an agent at this repository, please also share [AGENTS.md](AGENTS.md) with it.
+AI tools can help, but they come with responsibilities.
 
 1. Any content — code, pull request descriptions, issue reports, or comments — that was generated in whole or in part by an AI tool or agent **must be clearly disclosed as such**. Failing to disclose this is a violation of our [Code of Conduct](CODE_OF_CONDUCT.md) and may result in your contributions being closed.
 2. We will not accept PRs opened or submitted by AI agents, including agents acting "on behalf of" a human. A human must personally review, verify, and submit the contribution and take responsibility for it.
