@@ -1,0 +1,59 @@
+name: Kimai widget version watch
+
+# Scheduled runs only start from the repository's default branch.
+on:
+  schedule:
+    - cron: "40 14 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: kimai-watch
+
+jobs:
+  watch:
+    if: github.repository != 'gethomepage/homepage'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        product: [kimai, homepage]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 9
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - id: watch
+        env:
+          PRODUCT: ${{ matrix.product }}
+        run: |
+          result=$(.github/kimai/watch.sh run "$PRODUCT")
+          echo "$result"
+          echo "outcome=${result% *}" >>"$GITHUB_OUTPUT"
+          echo "version=${result#* }" >>"$GITHUB_OUTPUT"
+
+      - if: steps.watch.outputs.outcome != 'current'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PRODUCT: ${{ matrix.product }}
+          OUTCOME: ${{ steps.watch.outputs.outcome }}
+          VERSION: ${{ steps.watch.outputs.version }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: .github/kimai/report.sh
